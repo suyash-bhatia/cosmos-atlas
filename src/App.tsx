@@ -3,6 +3,7 @@ import { IntroSplash } from './components/IntroSplash';
 import { LeftExplorerPanel } from './components/LeftExplorerPanel';
 import { ObjectDossier } from './components/ObjectDossier';
 import { SimControlsHud } from './components/SimControlsHud';
+import { type SkyAimState, SkyCompassHud } from './components/SkyCompassHud';
 import { type LayerToggles, SpaceViewport } from './components/SpaceViewport';
 import { CATALOG_MAP } from './data/cosmosCatalog';
 import type { ObserverLocation, SimulationScaleMode } from './types/cosmos';
@@ -44,6 +45,9 @@ export function App() {
   );
   const [skyViewActive, setSkyViewActive] = useState<boolean>(false);
   const [skyPreviewOffsetHours, setSkyPreviewOffsetHours] = useState<number>(0);
+  const [skyAim, setSkyAim] = useState<SkyAimState>({ azimuthDeg: 180, altitudeDeg: 30 });
+  const [sensorActive, setSensorActive] = useState<boolean>(false);
+  const [sensorAim, setSensorAim] = useState<SkyAimState | null>(null);
   const clockSpanRef = useRef<HTMLSpanElement | null>(null);
 
   // Clear, uncluttered space defaults: NO floating label spam, NO all-orbits wireframe web
@@ -98,13 +102,26 @@ export function App() {
 
   const handleToggleSkyView = useCallback(() => {
     if (!observerLocation) return;
-    setSkyViewActive((v) => !v);
+    setSkyViewActive((v) => {
+      if (v) setSensorActive(false);
+      return !v;
+    });
     setFlyTrigger((n) => n + 1);
   }, [observerLocation]);
 
   const handleExitSkyView = useCallback(() => {
     setSkyViewActive(false);
+    setSensorActive(false);
     setFlyTrigger((n) => n + 1);
+  }, []);
+
+  const handleCenterOnTarget = useCallback(() => {
+    setSensorActive(false);
+    setFlyTrigger((n) => n + 1);
+  }, []);
+
+  const handleSensorOrientation = useCallback((aim: SkyAimState) => {
+    setSensorAim(aim);
   }, []);
 
   const handleRelocate = useCallback(() => {
@@ -160,9 +177,25 @@ export function App() {
         observerLocation={observerLocation}
         skyViewActive={skyViewActive}
         skyPreviewOffsetHours={skyPreviewOffsetHours}
+        sensorActive={sensorActive}
+        sensorAim={sensorAim}
+        onSkyAimChange={setSkyAim}
       />
 
       <div className={`cosmos-hud-chrome ${introPhase === 'showing' ? 'is-intro-hidden' : 'is-intro-visible'}`}>
+        {skyViewActive && observerLocation && (
+          <SkyCompassHud
+            observerLocation={observerLocation}
+            selectedObject={selectedObject}
+            skyAim={skyAim}
+            skyPreviewOffsetHours={skyPreviewOffsetHours}
+            sensorActive={sensorActive}
+            onToggleSensor={setSensorActive}
+            onSensorOrientation={handleSensorOrientation}
+            onCenterOnTarget={handleCenterOnTarget}
+          />
+        )}
+
         <LeftExplorerPanel
           selectedId={selectedId}
           onLocateObject={handleSelectAndLocate}

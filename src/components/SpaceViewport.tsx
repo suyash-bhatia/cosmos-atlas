@@ -18,9 +18,11 @@ import {
   horizontalToSceneDirection,
   kelvinToRGB,
   sampleOrbitCurve,
+  sceneDirectionToHorizontal,
   skyCoordsToDirection,
   skyCoordsToScenePosition,
 } from '../utils/astronomy';
+import type { SkyAimState } from './SkyCompassHud';
 
 export interface LayerToggles {
   orbits: boolean;
@@ -42,6 +44,9 @@ interface SpaceViewportProps {
   observerLocation: ObserverLocation | null;
   skyViewActive: boolean;
   skyPreviewOffsetHours: number;
+  sensorActive?: boolean;
+  sensorAim?: SkyAimState | null;
+  onSkyAimChange?: (aim: SkyAimState) => void;
 }
 
 interface ProjectedLabel {
@@ -81,6 +86,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
   observerLocation,
   skyViewActive,
   skyPreviewOffsetHours,
+  sensorActive,
+  sensorAim,
+  onSkyAimChange,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [labels, setLabels] = useState<ProjectedLabel[]>([]);
@@ -99,6 +107,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
     observerLocation,
     skyViewActive,
     skyPreviewOffsetHours,
+    sensorActive,
+    sensorAim,
+    onSkyAimChange,
     onSelectObject,
   });
   propsRef.current = {
@@ -111,6 +122,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
     observerLocation,
     skyViewActive,
     skyPreviewOffsetHours,
+    sensorActive,
+    sensorAim,
+    onSkyAimChange,
     onSelectObject,
   };
 
@@ -499,6 +513,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
     let lastTime = performance.now();
     let labelFrameCounter = 0;
     let lastClockUpdateMs = 0;
+    let lastSkyAimUpdateMs = 0;
+    let lastReportedAz = -999;
+    let lastReportedAlt = -999;
     const posCache = new Map<string, [number, number, number]>();
     const tempVec = new THREE.Vector3();
     const sunRelative = new THREE.Vector3();
@@ -528,6 +545,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         observerLocation: curObserver,
         skyViewActive: inSkyView,
         skyPreviewOffsetHours: skyOffsetHrs,
+        sensorActive: curSensorActive,
+        sensorAim: curSensorAim,
+        onSkyAimChange: skyAimCb,
       } = propsRef.current;
 
       const isLocalSkyMode = Boolean(inSkyView && curObserver);
@@ -607,7 +627,20 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         }
       } else {
         originWorldRef.current = [targetPos[0], targetPos[1], targetPos[2]];
-        controls.update();
+        if (isLocalSkyMode && curObserver && curSensorActive && curSensorAim) {
+          const sJd = jd + skyOffsetHrs / 24;
+          const sd = horizontalToSceneDirection(
+            curSensorAim.azimuthDeg,
+            curSensorAim.altitudeDeg,
+            curObserver.latDeg,
+            curObserver.lonDeg,
+            sJd
+          );
+          camera.position.set(-sd[0] * 2.0, -sd[1] * 2.0, -sd[2] * 2.0);
+          camera.lookAt(0, 0, 0);
+        } else {
+          controls.update();
+        }
       }
 
       const [ox, oy, oz] = originWorldRef.current;
@@ -671,6 +704,23 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
       camToSun.copy(sunRelative).sub(camera.position);
       const sunDist = Math.max(1, camToSun.length());
       camera.getWorldDirection(camLookDir);
+      if (isLocalSkyMode && curObserver && skyAimCb && now - lastSkyAimUpdateMs > 65) {
+        lastSkyAimUpdateMs = now;
+        const aim = sceneDirectionToHorizontal(
+          [camLookDir.x, camLookDir.y, camLookDir.z],
+          curObserver.latDeg,
+          curObserver.lonDeg,
+          skyJd
+        );
+        if (
+          Math.abs(aim.azimuthDeg - lastReportedAz) > 0.35 ||
+          Math.abs(aim.altitudeDeg - lastReportedAlt) > 0.35
+        ) {
+          lastReportedAz = aim.azimuthDeg;
+          lastReportedAlt = aim.altitudeDeg;
+          skyAimCb({ azimuthDeg: aim.azimuthDeg, altitudeDeg: aim.altitudeDeg });
+        }
+      }
       const sunAlignment = Math.max(0, camLookDir.dot(camToSun.normalize()));
       const glare = Math.pow(sunAlignment, 6) * Math.min(1, 24 / sunDist);
       bloomPass.strength = isLocalSkyMode ? 0.24 : 0.34 + glare * 0.32;

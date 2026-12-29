@@ -553,6 +553,38 @@ export const LeftExplorerPanel: React.FC<LeftExplorerPanelProps> = React.memo(({
                       </button>
                     ))}
                   </div>
+
+                  {(() => {
+                    const activeTarget =
+                      mySkyEntries.find((e) => e.obj.id === selectedId) ?? mySkyEntries[0];
+                    if (!activeTarget) return null;
+                    const az = activeTarget.report.azimuthDeg;
+                    const alt = activeTarget.report.altitudeDeg;
+                    const shortTitle = activeTarget.obj.name.replace(/\s*\(.*?\)/, '');
+                    return (
+                      <div className="mysky-mini-compass-row">
+                        <svg className="mysky-mini-rose" viewBox="0 0 64 64" aria-hidden="true">
+                          <circle cx="32" cy="32" r="28" className="mini-rose-ring" />
+                          <text x="32" y="13" textAnchor="middle" className="mini-rose-n">N</text>
+                          <text x="53" y="35" textAnchor="middle" className="mini-rose-card">E</text>
+                          <text x="32" y="57" textAnchor="middle" className="mini-rose-card">S</text>
+                          <text x="11" y="35" textAnchor="middle" className="mini-rose-card">W</text>
+                          <g transform={`rotate(${az} 32 32)`}>
+                            <line x1="32" y1="32" x2="32" y2="10" className="mini-rose-needle" />
+                            <circle cx="32" cy="10" r="3" className="mini-rose-tip" />
+                          </g>
+                          <circle cx="32" cy="32" r="2.2" className="mini-rose-hub" />
+                        </svg>
+                        <div className="mysky-mini-compass-text">
+                          <span className="mini-label">Compass Guide • {shortTitle}</span>
+                          <strong>
+                            {activeTarget.report.compass} ({Math.round(az)}°) •{' '}
+                            {alt >= 0 ? `${Math.round(alt)}° up` : `${Math.round(Math.abs(alt))}° below`}
+                          </strong>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
             </div>

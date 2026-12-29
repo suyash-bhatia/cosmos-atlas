@@ -488,3 +488,37 @@ export function computeLocalSkyReport(
     nextGoodCompass,
   };
 }
+
+/**
+ * Convert a 3D unit look vector in Three.js Ecliptic Y-up scene space back into
+ * local observer Horizon (Azimuth, Altitude in degrees) at (latDeg, lonDeg, jd).
+ */
+export function sceneDirectionToHorizontal(
+  dir: [number, number, number],
+  latDeg: number,
+  lonDeg: number,
+  jd: number
+): { azimuthDeg: number; altitudeDeg: number; compass: string } {
+  const dirN = horizontalToSceneDirection(0, 0, latDeg, lonDeg, jd);
+  const dirE = horizontalToSceneDirection(90, 0, latDeg, lonDeg, jd);
+  const dirZ = horizontalToSceneDirection(0, 90, latDeg, lonDeg, jd);
+
+  const vN = dir[0] * dirN[0] + dir[1] * dirN[1] + dir[2] * dirN[2];
+  const vE = dir[0] * dirE[0] + dir[1] * dirE[1] + dir[2] * dirE[2];
+  const vU = dir[0] * dirZ[0] + dir[1] * dirZ[1] + dir[2] * dirZ[2];
+
+  const altitudeDeg = Math.asin(Math.max(-1, Math.min(1, vU))) * RAD2DEG;
+  const azimuthDeg = (((Math.atan2(vE, vN) * RAD2DEG) % 360) + 360) % 360;
+  return {
+    azimuthDeg,
+    altitudeDeg,
+    compass: azimuthToCompass(azimuthDeg),
+  };
+}
+
+/** Signed shortest angular difference target - current in [-180, 180] */
+export function getShortestAngleDeltaDeg(targetDeg: number, currentDeg: number): number {
+  let d = (((targetDeg - currentDeg) % 360) + 360) % 360;
+  if (d > 180) d -= 360;
+  return d;
+}

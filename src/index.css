@@ -1511,3 +1511,261 @@ body,
   color: #000000;
   border-color: #ffffff;
 }
+
+/* ==================== LIVE 360 SKY COMPASS HUD ==================== */
+.mysky-mini-compass-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mysky-mini-rose {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.mini-rose-ring {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.2;
+}
+
+.mini-rose-n {
+  fill: #ffffff;
+  font-size: 7.5px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.mini-rose-card {
+  fill: #71717a;
+  font-size: 6.5px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.mini-rose-needle {
+  stroke: #ffffff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.mini-rose-tip,
+.mini-rose-hub {
+  fill: #ffffff;
+}
+
+.mysky-mini-compass-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mini-label {
+  font-size: 10.5px;
+  color: #a1a1aa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mysky-mini-compass-text strong {
+  font-size: 12px;
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.sky-compass-hud {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(5, 5, 7, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+  max-width: min(92vw, 440px);
+}
+
+.sky-compass-hud.is-aligned {
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.16), 0 12px 36px rgba(0, 0, 0, 0.72);
+}
+
+.sky-compass-dial-wrap {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+
+.sky-compass-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.compass-outer-ring {
+  fill: rgba(255, 255, 255, 0.03);
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 1.4;
+}
+
+.compass-inner-ring {
+  fill: rgba(0, 0, 0, 0.45);
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 1;
+}
+
+.compass-tick {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1.1;
+}
+
+.compass-tick-north {
+  stroke: #ffffff;
+  stroke-width: 1.8;
+}
+
+.compass-cardinal {
+  fill: #a1a1aa;
+  font-size: 9px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.compass-cardinal.is-north {
+  fill: #ffffff;
+  font-weight: 700;
+}
+
+.compass-target-ray {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 2.5 2.5;
+}
+
+.compass-target-dot {
+  fill: #ffffff;
+  stroke: #000000;
+  stroke-width: 1.2;
+}
+
+.compass-heading-chevron {
+  fill: #ffffff;
+}
+
+.compass-readout-az {
+  fill: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.compass-readout-card {
+  fill: #a1a1aa;
+  font-size: 8.5px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.sky-compass-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sky-compass-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sky-compass-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sky-aligned-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #000000;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.sky-compass-guidance {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.sky-compass-target-line {
+  font-size: 11px;
+  color: #a1a1aa;
+}
+
+.sky-compass-target-line strong {
+  color: #e4e4e7;
+}
+
+.sky-compass-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.sky-compass-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e4e4e7;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sky-compass-btn:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.sky-compass-btn.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+  font-weight: 600;
+}
+
+.sky-compass-err {
+  font-size: 10px;
+  color: #d4d4d8;
+}
