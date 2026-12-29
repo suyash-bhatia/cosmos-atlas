@@ -293,3 +293,198 @@ export function getLightTimeLabel(obj: CelestialObject): string {
   }
   return 'Variable';
 }
+
+const COMPASS_16 = [
+  'N',
+  'NNE',
+  'NE',
+  'ENE',
+  'E',
+  'ESE',
+  'SE',
+  'SSE',
+  'S',
+  'SSW',
+  'SW',
+  'WSW',
+  'W',
+  'WNW',
+  'NW',
+  'NNW',
+];
+
+export function azimuthToCompass(azDeg: number): string {
+  const norm = ((azDeg % 360) + 360) % 360;
+  return COMPASS_16[Math.round(norm / 22.5) % 16];
+}
+
+/**
+ * Greenwich Mean Sidereal Time in degrees [0..360) from Julian Date (IAU 1982/2000 approximation).
+ */
+export function getGMSTDeg(jd: number): number {
+  const d = jd - J2000_JD;
+  const T = d / 36525.0;
+  const gmst = 280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - (T * T * T) / 38710000;
+  return ((gmst % 360) + 360) % 360;
+}
+
+export function getLSTDeg(jd: number, lonDeg: number): number {
+  return (((getGMSTDeg(jd) + lonDeg) % 360) + 360) % 360;
+}
+
+/**
+ * Convert Equatorial J2000 (RA, Dec in deg) to Local Horizon (Altitude, Azimuth in deg).
+ * Azimuth: 0 = North, 90 = East, 180 = South, 270 = West.
+ */
+export function equatorialToHorizontal(
+  raDeg: number,
+  decDeg: number,
+  latDeg: number,
+  lonDeg: number,
+  jd: number
+): { altitudeDeg: number; azimuthDeg: number; compass: string; hourAngleDeg: number } {
+  const lst = getLSTDeg(jd, lonDeg);
+  const haDeg = (((lst - raDeg) % 360) + 360) % 360;
+  const ha = haDeg * DEG2RAD;
+  const dec = decDeg * DEG2RAD;
+  const lat = latDeg * DEG2RAD;
+
+  const sinAlt = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(ha);
+  const altRad = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+
+  const y = -Math.cos(dec) * Math.sin(ha);
+  const x = Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.sin(lat) * Math.cos(ha);
+  const azDeg = (((Math.atan2(y, x) * RAD2DEG) % 360) + 360) % 360;
+
+  return {
+    altitudeDeg: altRad * RAD2DEG,
+    azimuthDeg: azDeg,
+    compass: azimuthToCompass(azDeg),
+    hourAngleDeg: haDeg > 180 ? haDeg - 360 : haDeg,
+  };
+}
+
+/**
+ * Convert Local Horizon (Azimuth, Altitude) back to a unit vector in Three.js Ecliptic Y-up space.
+ * Ensures the 3D Horizon Compass Ring matches computed sky Alt/Az with zero sign drift.
+ */
+export function horizontalToSceneDirection(
+  azDeg: number,
+  altDeg: number,
+  latDeg: number,
+  lonDeg: number,
+  jd: number
+): [number, number, number] {
+  const az = azDeg * DEG2RAD;
+  const alt = altDeg * DEG2RAD;
+  const lat = latDeg * DEG2RAD;
+  const lst = getLSTDeg(jd, lonDeg);
+
+  const sinDec = Math.sin(alt) * Math.sin(lat) + Math.cos(alt) * Math.cos(lat) * Math.cos(az);
+  const decRad = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+
+  const y = -Math.cos(alt) * Math.sin(az);
+  const x = Math.sin(alt) * Math.cos(lat) - Math.cos(alt) * Math.sin(lat) * Math.cos(az);
+  const haDeg = Math.atan2(y, x) * RAD2DEG;
+  const raDeg = (((lst - haDeg) % 360) + 360) % 360;
+
+  return skyCoordsToDirection(raDeg, decRad * RAD2DEG);
+}
+
+/**
+ * Compute apparent solar RA/Dec from Julian Date (Meeus/USNO low-precision formula, ~0.01 deg accuracy).
+ */
+export function getSolarEquatorialCoords(jd: number): { raDeg: number; decDeg: number } {
+  const n = jd - J2000_JD;
+  const L = (((280.46 + 0.9856474 * n) % 360) + 360) % 360;
+  const gRad = ((((357.528 + 0.9856003 * n) % 360) + 360) % 360) * DEG2RAD;
+  const lambdaRad = (L + 1.915 * Math.sin(gRad) + 0.02 * Math.sin(2 * gRad)) * DEG2RAD;
+  const epsRad = (23.439 - 0.0000004 * n) * DEG2RAD;
+
+  const raRad = Math.atan2(Math.cos(epsRad) * Math.sin(lambdaRad), Math.cos(lambdaRad));
+  const decRad = Math.asin(Math.max(-1, Math.min(1, Math.sin(epsRad) * Math.sin(lambdaRad))));
+  return {
+    raDeg: (((raRad * RAD2DEG) % 360) + 360) % 360,
+    decDeg: decRad * RAD2DEG,
+  };
+}
+
+export function getSunAltitudeDeg(latDeg: number, lonDeg: number, jd: number): number {
+  const sun = getSolarEquatorialCoords(jd);
+  return equatorialToHorizontal(sun.raDeg, sun.decDeg, latDeg, lonDeg, jd).altitudeDeg;
+}
+
+export type LocalVisibilityStatus =
+  | 'visible_now'
+  | 'twilight_visible'
+  | 'daytime_overhead'
+  | 'rises_tonight'
+  | 'below_horizon';
+
+export interface LocalSkyReport {
+  altitudeDeg: number;
+  azimuthDeg: number;
+  compass: string;
+  sunAltitudeDeg: number;
+  skyPhase: 'night' | 'twilight' | 'day';
+  status: LocalVisibilityStatus;
+  peakAltitudeDeg: number;
+  nextGoodWindowMs: number | null;
+  nextGoodCompass: string | null;
+}
+
+export function computeLocalSkyReport(
+  raDeg: number,
+  decDeg: number,
+  latDeg: number,
+  lonDeg: number,
+  jd: number
+): LocalSkyReport {
+  const cur = equatorialToHorizontal(raDeg, decDeg, latDeg, lonDeg, jd);
+  const sunAlt = getSunAltitudeDeg(latDeg, lonDeg, jd);
+  const skyPhase: 'night' | 'twilight' | 'day' =
+    sunAlt <= -6 ? 'night' : sunAlt <= 0 ? 'twilight' : 'day';
+  const peakAltitudeDeg = Math.max(-90, 90 - Math.abs(latDeg - decDeg));
+
+  let nextGoodWindowMs: number | null = null;
+  let nextGoodCompass: string | null = null;
+
+  // Scan the next 24h in 15-min steps (~96 ops = <0.04ms) to find next clear night window
+  for (let step = 1; step <= 96; step++) {
+    const futureJd = jd + (step * 15) / 1440;
+    const futureSun = getSunAltitudeDeg(latDeg, lonDeg, futureJd);
+    if (futureSun <= -6) {
+      const futureHoriz = equatorialToHorizontal(raDeg, decDeg, latDeg, lonDeg, futureJd);
+      if (futureHoriz.altitudeDeg >= 10) {
+        nextGoodWindowMs = jdToDate(futureJd).getTime();
+        nextGoodCompass = futureHoriz.compass;
+        break;
+      }
+    }
+  }
+
+  let status: LocalVisibilityStatus;
+  if (cur.altitudeDeg >= 5 && skyPhase === 'night') {
+    status = 'visible_now';
+  } else if (cur.altitudeDeg >= 8 && skyPhase === 'twilight') {
+    status = 'twilight_visible';
+  } else if (cur.altitudeDeg >= 5 && skyPhase === 'day') {
+    status = 'daytime_overhead';
+  } else if (nextGoodWindowMs !== null) {
+    status = 'rises_tonight';
+  } else {
+    status = 'below_horizon';
+  }
+
+  return {
+    altitudeDeg: cur.altitudeDeg,
+    azimuthDeg: cur.azimuthDeg,
+    compass: cur.compass,
+    sunAltitudeDeg: sunAlt,
+    skyPhase,
+    status,
+    peakAltitudeDeg,
+    nextGoodWindowMs,
+    nextGoodCompass,
+  };
+}

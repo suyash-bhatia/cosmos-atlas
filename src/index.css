@@ -1264,3 +1264,250 @@ body,
     transform: translateY(0);
   }
 }
+
+/* ==================== MY SKY TONIGHT & HORIZON COMPASS ==================== */
+.left-mysky-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mysky-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 11px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mysky-actions-row {
+  display: flex;
+  gap: 6px;
+}
+
+.mysky-gps-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #ffffff;
+  color: #000000;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mysky-gps-btn:hover:not(:disabled) {
+  background: #e4e4e7;
+}
+
+.mysky-gps-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.mysky-coord-toggle {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e4e4e7;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mysky-coord-toggle:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.mysky-city-select {
+  width: 100%;
+  background: #0a0a0c;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 6px 8px;
+  color: #f4f4f5;
+  font-size: 12px;
+  outline: none;
+}
+
+.mysky-city-select:focus {
+  border-color: #ffffff;
+}
+
+.mysky-custom-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 5px;
+}
+
+.mysky-custom-form input {
+  background: #0a0a0c;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  padding: 5px 7px;
+  color: #ffffff;
+  font-size: 11.5px;
+  min-width: 0;
+  outline: none;
+}
+
+.mysky-custom-form button {
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mysky-error-note {
+  margin: 0;
+  font-size: 11px;
+  color: #d4d4d8;
+  line-height: 1.35;
+}
+
+.mysky-active-banner {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mysky-active-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mysky-active-top strong {
+  display: block;
+  font-size: 12px;
+  color: #ffffff;
+}
+
+.mysky-coords-sub {
+  font-size: 10.5px;
+  color: #a1a1aa;
+  margin-top: 1px;
+}
+
+.mysky-3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mysky-3d-btn.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+}
+
+.mysky-time-row {
+  display: flex;
+  gap: 4px;
+}
+
+.sky-time-pill {
+  flex: 1;
+  padding: 4px 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #a1a1aa;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.sky-time-pill.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+  font-weight: 600;
+}
+
+.sky-compass-arrow {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.sky-status-pill {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #d4d4d8;
+}
+
+.sky-status-pill.status-visible_now {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+.sky-status-pill.status-twilight_visible {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.hud-compass-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: center center;
+  margin: -10px 0 0 -14px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #d4d4d8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hud-compass-marker.is-primary {
+  background: rgba(255, 255, 255, 0.92);
+  color: #000000;
+  border-color: #ffffff;
+}

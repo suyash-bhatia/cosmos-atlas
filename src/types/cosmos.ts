@@ -15,6 +15,13 @@ export type ScaleZone = 'earth' | 'solar' | 'interstellar' | 'deep_sky';
 
 export type SimulationScaleMode = 'observatory' | 'true_scale';
 
+export interface ObserverLocation {
+  label: string;
+  latDeg: number;
+  lonDeg: number;
+  source: 'gps' | 'city' | 'custom';
+}
+
 export interface KeplerianOrbit {
   /** Semi-major axis in AU (for heliocentric) or km (for planetocentric) */
   semiMajorAxis: number;

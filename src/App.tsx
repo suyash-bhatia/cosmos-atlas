@@ -5,7 +5,27 @@ import { ObjectDossier } from './components/ObjectDossier';
 import { SimControlsHud } from './components/SimControlsHud';
 import { type LayerToggles, SpaceViewport } from './components/SpaceViewport';
 import { CATALOG_MAP } from './data/cosmosCatalog';
-import type { SimulationScaleMode } from './types/cosmos';
+import type { ObserverLocation, SimulationScaleMode } from './types/cosmos';
+
+const OBSERVER_STORAGE_KEY = 'cosmos_atlas_observer_v1';
+
+function loadSavedObserver(): ObserverLocation | null {
+  try {
+    const raw = localStorage.getItem(OBSERVER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ObserverLocation;
+    if (
+      typeof parsed?.latDeg === 'number' &&
+      typeof parsed?.lonDeg === 'number' &&
+      typeof parsed?.label === 'string'
+    ) {
+      return parsed;
+    }
+  } catch {
+    // Ignore storage errors cleanly
+  }
+  return null;
+}
 
 export function App() {
   const [selectedId, setSelectedId] = useState<string>('earth');
@@ -19,6 +39,11 @@ export function App() {
   const [scaleMode, setScaleMode] = useState<SimulationScaleMode>('observatory');
   const [dossierCollapsed, setDossierCollapsed] = useState<boolean>(false);
   const [introPhase, setIntroPhase] = useState<'showing' | 'fading' | 'done'>('showing');
+  const [observerLocation, setObserverLocationState] = useState<ObserverLocation | null>(
+    loadSavedObserver
+  );
+  const [skyViewActive, setSkyViewActive] = useState<boolean>(false);
+  const [skyPreviewOffsetHours, setSkyPreviewOffsetHours] = useState<number>(0);
   const clockSpanRef = useRef<HTMLSpanElement | null>(null);
 
   // Clear, uncluttered space defaults: NO floating label spam, NO all-orbits wireframe web
@@ -31,11 +56,55 @@ export function App() {
 
   const selectedObject = CATALOG_MAP.get(selectedId) ?? CATALOG_MAP.get('earth')!;
 
-  const handleSelectAndLocate = useCallback((id: string) => {
-    if (!CATALOG_MAP.has(id)) return;
-    setSelectedId(id);
+  const handleSetObserverLocation = useCallback((loc: ObserverLocation | null) => {
+    setObserverLocationState(loc);
+    try {
+      if (loc) {
+        localStorage.setItem(OBSERVER_STORAGE_KEY, JSON.stringify(loc));
+      } else {
+        localStorage.removeItem(OBSERVER_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors cleanly
+    }
+  }, []);
+
+  const handleSelectAndLocate = useCallback(
+    (id: string) => {
+      const target = CATALOG_MAP.get(id);
+      if (!target) return;
+      if (skyViewActive && !target.skyCoords) {
+        setSkyViewActive(false);
+      }
+      setSelectedId(id);
+      setFlyTrigger((n) => n + 1);
+      setDossierCollapsed(false);
+    },
+    [skyViewActive]
+  );
+
+  const handleLocateInMySky = useCallback(
+    (id: string) => {
+      if (!CATALOG_MAP.has(id)) return;
+      setSelectedId(id);
+      if (observerLocation) {
+        setSkyViewActive(true);
+      }
+      setFlyTrigger((n) => n + 1);
+      setDossierCollapsed(false);
+    },
+    [observerLocation]
+  );
+
+  const handleToggleSkyView = useCallback(() => {
+    if (!observerLocation) return;
+    setSkyViewActive((v) => !v);
     setFlyTrigger((n) => n + 1);
-    setDossierCollapsed(false);
+  }, [observerLocation]);
+
+  const handleExitSkyView = useCallback(() => {
+    setSkyViewActive(false);
+    setFlyTrigger((n) => n + 1);
   }, []);
 
   const handleRelocate = useCallback(() => {
@@ -57,6 +126,7 @@ export function App() {
 
   const handleResetToNow = useCallback(() => {
     setSimEpochReset((prev) => ({ ms: Date.now(), seq: prev.seq + 1 }));
+    setSkyPreviewOffsetHours(0);
   }, []);
 
   const handleToggleScaleMode = useCallback(() => {
@@ -87,10 +157,23 @@ export function App() {
         clockSpanRef={clockSpanRef}
         scaleMode={scaleMode}
         layers={layers}
+        observerLocation={observerLocation}
+        skyViewActive={skyViewActive}
+        skyPreviewOffsetHours={skyPreviewOffsetHours}
       />
 
       <div className={`cosmos-hud-chrome ${introPhase === 'showing' ? 'is-intro-hidden' : 'is-intro-visible'}`}>
-        <LeftExplorerPanel selectedId={selectedId} onLocateObject={handleSelectAndLocate} />
+        <LeftExplorerPanel
+          selectedId={selectedId}
+          onLocateObject={handleSelectAndLocate}
+          observerLocation={observerLocation}
+          onSetObserverLocation={handleSetObserverLocation}
+          skyViewActive={skyViewActive}
+          onToggleSkyView={handleToggleSkyView}
+          onLocateInMySky={handleLocateInMySky}
+          skyPreviewOffsetHours={skyPreviewOffsetHours}
+          onChangeSkyPreviewOffset={setSkyPreviewOffsetHours}
+        />
 
         <ObjectDossier
           object={selectedObject}
@@ -98,6 +181,8 @@ export function App() {
           onRelocate={handleRelocate}
           isCollapsed={dossierCollapsed}
           onToggleCollapse={handleToggleCollapse}
+          observerLocation={observerLocation}
+          skyPreviewOffsetHours={skyPreviewOffsetHours}
         />
 
         <SimControlsHud
@@ -112,6 +197,8 @@ export function App() {
           onToggleScaleMode={handleToggleScaleMode}
           layers={layers}
           onToggleLayer={handleToggleLayer}
+          skyViewActive={skyViewActive}
+          onExitSkyView={handleExitSkyView}
         />
       </div>
 

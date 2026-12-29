@@ -743,6 +743,505 @@ export const DEEP_SPACE_OBJECTS: CelestialObject[] = [
     },
     curatedPapers: [],
   },
+  {
+    id: 'constellation-taurus',
+    name: 'Taurus (The Bull)',
+    subtitle: '3D Constellation • Pleiades & Hyades',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['The Bull', 'Pleiades', 'Aldebaran'],
+    skyCoords: { raDeg: 69.0, decDeg: 18.0, distanceLy: 150 },
+    physical: {
+      distanceLabel: '65 to 440 light-years',
+      spectralType: 'Zodiacal Winter Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Aldebaran', raDeg: 68.98, decDeg: 16.509, distanceLy: 65.3, mag: 0.86, tempK: 3910 },
+          { name: 'Hyadum I', raDeg: 64.948, decDeg: 15.628, distanceLy: 154, mag: 3.65, tempK: 4840 },
+          { name: 'Ain', raDeg: 67.154, decDeg: 19.18, distanceLy: 147, mag: 3.53, tempK: 4940 },
+          { name: 'Elnath', raDeg: 81.573, decDeg: 28.607, distanceLy: 134, mag: 1.65, tempK: 13800 },
+          { name: 'Zeta Tau', raDeg: 84.411, decDeg: 21.143, distanceLy: 440, mag: 3.0, tempK: 19300 },
+          { name: 'Alcyone (Pleiades)', raDeg: 56.871, decDeg: 24.105, distanceLy: 440, mag: 2.87, tempK: 12300 },
+        ],
+        segments: [
+          [1, 0], [0, 4], [1, 2], [2, 3], [2, 5],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'A prominent zodiac constellation crowned by orange giant Aldebaran (“Follower of the Pleiades”), the V-shaped Hyades star cluster, and the glittering Seven Sisters of the Pleiades (M45).',
+      discovery: 'Depictions of the celestial bull date back to Bronze Age Mesopotamia and the Lascaux cave walls.',
+      composition: 'Hosts the Crab Nebula (M1) supernova remnant near Zeta Tauri and the Taurus Molecular Cloud stellar nursery.',
+      exploration: 'Mapped by Gaia to measure three-dimensional distances across the Hyades and Pleiades open clusters.',
+      keyFacts: [
+        'Aldebaran sits in the foreground at 65 light-years, while the Hyades stars behind it lie ~153 light-years away.',
+        'The Pleiades (M45) are young hot B-type stars ~100 million years old wrapped in blue reflection nebulosity.',
+      ],
+      funFact: 'NASA’s Pioneer 10 spacecraft is heading slowly in the general direction of Aldebaran, passing nearby in ~2 million years.',
+    },
+    searchQueries: {
+      newsQuery: 'Taurus Pleiades Aldebaran Crab Nebula astronomy',
+      researchQuery: 'Taurus molecular cloud Hyades Pleiades Gaia',
+      nasaQuery: 'Pleiades M45 Aldebaran Taurus',
+      wikiTitle: 'Taurus_(constellation)',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-gemini',
+    name: 'Gemini (The Twins)',
+    subtitle: '3D Constellation • Castor & Pollux',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['The Twins', 'Castor', 'Pollux'],
+    skyCoords: { raDeg: 108.0, decDeg: 24.0, distanceLy: 120 },
+    physical: {
+      distanceLabel: '33.8 to 840 light-years',
+      spectralType: 'Zodiacal Northern Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Castor', raDeg: 113.649, decDeg: 31.888, distanceLy: 51, mag: 1.58, tempK: 10286 },
+          { name: 'Pollux', raDeg: 116.329, decDeg: 28.026, distanceLy: 33.8, mag: 1.14, tempK: 4666 },
+          { name: 'Mebsuta', raDeg: 100.983, decDeg: 25.131, distanceLy: 840, mag: 2.98, tempK: 4662 },
+          { name: 'Tejat', raDeg: 95.74, decDeg: 22.514, distanceLy: 230, mag: 2.88, tempK: 3650 },
+          { name: 'Wasat', raDeg: 110.031, decDeg: 21.982, distanceLy: 60.2, mag: 3.53, tempK: 7300 },
+          { name: 'Alhena', raDeg: 99.428, decDeg: 16.399, distanceLy: 109, mag: 1.93, tempK: 9260 },
+        ],
+        segments: [
+          [0, 1], [0, 2], [2, 3], [1, 4], [4, 5],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'A classic pair of parallel stellar figures standing above Orion, headed by the six-star system Castor and the giant planet-hosting star Pollux.',
+      discovery: 'Cataloged by Ptolemy; source of the annual December Geminids meteor shower from asteroid 3200 Phaethon.',
+      composition: 'Borders the winter Milky Way anticenter, rich in open cluster M35 and the Eskimo Planetary Nebula.',
+      exploration: 'Pollux hosts the confirmed exoplanet Pollux b (Thestias), discovered via precision radial velocities.',
+      keyFacts: [
+        'Castor appears as one bright star to the naked eye but is actually six bound stars in three binary pairs.',
+        'Clyde Tombaugh discovered Pluto inside Gemini in 1930; William Herschel discovered Uranus near Gemini’s feet in 1781.',
+      ],
+      funFact: 'The Geminids radiate right near Castor every December—one of the strongest meteor showers of the year.',
+    },
+    searchQueries: {
+      newsQuery: 'Gemini constellation Castor Pollux Geminids',
+      researchQuery: 'Pollux exoplanet Castor sextuple Eskimo Nebula',
+      nasaQuery: 'Gemini constellation Eskimo Nebula M35',
+      wikiTitle: 'Gemini_(constellation)',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-canis-major',
+    name: 'Canis Major',
+    subtitle: '3D Constellation • Home of Sirius',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['Great Dog'],
+    skyCoords: { raDeg: 103.0, decDeg: -22.0, distanceLy: 430 },
+    physical: {
+      distanceLabel: '8.6 to 2,000 light-years',
+      spectralType: 'Southern Celestial Equator Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Sirius', raDeg: 101.287, decDeg: -16.716, distanceLy: 8.6, mag: -1.46, tempK: 9940 },
+          { name: 'Mirzam', raDeg: 95.675, decDeg: -17.956, distanceLy: 493, mag: 1.98, tempK: 23150 },
+          { name: 'Muliphein', raDeg: 105.94, decDeg: -15.633, distanceLy: 440, mag: 4.12, tempK: 13600 },
+          { name: 'Wezen', raDeg: 107.098, decDeg: -26.393, distanceLy: 1600, mag: 1.83, tempK: 6390 },
+          { name: 'Adhara', raDeg: 104.656, decDeg: -28.972, distanceLy: 430, mag: 1.5, tempK: 22900 },
+          { name: 'Aludra', raDeg: 111.024, decDeg: -29.303, distanceLy: 2000, mag: 2.45, tempK: 15000 },
+        ],
+        segments: [
+          [1, 0], [0, 2], [0, 3], [3, 4], [3, 5],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'Following directly southeast of Orion’s Belt, Canis Major blazes with Sirius—Earth’s brightest night star—alongside luminous supergiants Adhara, Wezen, and Aludra.',
+      discovery: 'Identified in Babylonian, Egyptian, and Greek astronomy as Orion’s faithful hound.',
+      composition: 'Hosts open cluster M41 and colliding spiral galaxy pair NGC 2207 / IC 2163.',
+      exploration: 'Target of Extreme Ultraviolet Explorer (EUVE) observations—Adhara is the brightest extreme-UV source in Earth’s sky.',
+      keyFacts: [
+        'Follow Orion’s three Belt stars down and left to point straight to blazing Sirius.',
+        'Around 4.7 million years ago, Adhara shone at magnitude -4—almost as bright as Venus—when it passed just 34 ly from the Sun.',
+      ],
+      funFact: 'Sirius at 8.6 light-years looks right next to Aludra at ~2,000 light-years.',
+    },
+    searchQueries: {
+      newsQuery: 'Canis Major Sirius Adhara Thor Helmet',
+      researchQuery: 'Canis Major OB1 Sirius Adhara ultraviolet',
+      nasaQuery: 'Canis Major NGC 2207 Thor Helmet',
+      wikiTitle: 'Canis_Major',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-leo',
+    name: 'Leo (The Lion)',
+    subtitle: '3D Constellation • Spring Sky Anchor',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['The Lion', 'Regulus'],
+    skyCoords: { raDeg: 162.0, decDeg: 17.0, distanceLy: 120 },
+    physical: {
+      distanceLabel: '35.9 to 274 light-years',
+      spectralType: 'Zodiacal Equatorial Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Regulus', raDeg: 152.093, decDeg: 11.967, distanceLy: 79.3, mag: 1.35, tempK: 12460 },
+          { name: 'Algieba', raDeg: 154.993, decDeg: 19.842, distanceLy: 130, mag: 2.08, tempK: 4470 },
+          { name: 'Adhafera', raDeg: 154.173, decDeg: 23.417, distanceLy: 274, mag: 3.44, tempK: 7030 },
+          { name: 'Ras Elased', raDeg: 146.463, decDeg: 23.774, distanceLy: 247, mag: 2.98, tempK: 5300 },
+          { name: 'Zosma', raDeg: 168.527, decDeg: 20.524, distanceLy: 58.4, mag: 2.56, tempK: 8296 },
+          { name: 'Chertan', raDeg: 168.56, decDeg: 15.43, distanceLy: 165, mag: 3.33, tempK: 9020 },
+          { name: 'Denebola', raDeg: 177.265, decDeg: 14.572, distanceLy: 35.9, mag: 2.14, tempK: 8500 },
+        ],
+        segments: [
+          [0, 1], [1, 2], [2, 3], [1, 4], [4, 5], [5, 0], [4, 6], [5, 6],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'A regal spring constellation unmistakable for its backward “Sickle” question-mark asterism anchored by fast-spinning blue-white Regulus and tail star Denebola.',
+      discovery: 'One of the earliest recognized zodiac constellations in ancient Mesopotamian and Egyptian star charts.',
+      composition: 'Home to the famous Leo Triplet of spiral galaxies (M65, M66, NGC 3628) and the K2-18b habitable-zone exoplanet.',
+      exploration: 'JWST studied Leo’s sub-Neptune K2-18b and Hubble imaged the interacting Leo Triplet galaxies.',
+      keyFacts: [
+        'Regulus spins once every 15.9 hours—so rapidly it bulges into an oblate ellipsoid near breakup speed.',
+        'The November Leonid meteor storm radiates directly from Leo’s Sickle.',
+      ],
+      funFact: 'Regulus sits almost directly on the ecliptic plane, so the Moon and planets frequently pass right across it.',
+    },
+    searchQueries: {
+      newsQuery: 'Leo constellation Regulus Leo Triplet K2-18b',
+      researchQuery: 'Regulus CHARA interferometry Leo Triplet galaxies',
+      nasaQuery: 'Leo Triplet M65 M66 galaxy',
+      wikiTitle: 'Leo_(constellation)',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-lyra',
+    name: 'Lyra (The Harp)',
+    subtitle: '3D Constellation • Vega & Ring Nebula',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['The Harp', 'Vega'],
+    skyCoords: { raDeg: 282.0, decDeg: 36.0, distanceLy: 350 },
+    physical: {
+      distanceLabel: '25 to 960 light-years',
+      spectralType: 'Compact Northern Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Vega', raDeg: 279.235, decDeg: 38.784, distanceLy: 25.04, mag: 0.03, tempK: 9602 },
+          { name: 'Epsilon Lyr', raDeg: 281.084, decDeg: 39.67, distanceLy: 162, mag: 4.67, tempK: 8000 },
+          { name: 'Zeta Lyr', raDeg: 281.193, decDeg: 37.605, distanceLy: 152, mag: 4.36, tempK: 8000 },
+          { name: 'Sheliak', raDeg: 282.52, decDeg: 33.363, distanceLy: 960, mag: 3.52, tempK: 13300 },
+          { name: 'Sulafat', raDeg: 284.736, decDeg: 32.69, distanceLy: 620, mag: 3.25, tempK: 10080 },
+        ],
+        segments: [
+          [0, 1], [1, 2], [2, 0], [2, 3], [3, 4], [4, 2],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'A compact jewel-box constellation dominated by blazing zero-magnitude Vega and a tiny parallelogram framing the iconic Ring Nebula (M57).',
+      discovery: 'Identified as the lyre of Orpheus in Greek astronomy; hosts the April Lyrids meteor shower.',
+      composition: 'Contains JWST-imaged Ring Nebula (M57) and Epsilon Lyrae, the famous telescopic “Double Double” quadruple star.',
+      exploration: 'JWST and Hubble imaged M57’s glowing nitrogen/oxygen shell in stunning detail between Sheliak and Sulafat.',
+      keyFacts: [
+        'Vega, Deneb (Cygnus), and Altair (Aquila) form the bright Summer Triangle overhead from June through November.',
+        'Due to Earth’s axial precession, Vega will take Polaris’s turn as the North Star around 13,727 CE.',
+      ],
+      funFact: 'Our entire Solar System is rushing through the Milky Way in the general direction of Vega at ~20 km/s (Solar Apex).',
+    },
+    searchQueries: {
+      newsQuery: 'Lyra Vega Ring Nebula M57 JWST',
+      researchQuery: 'Ring Nebula M57 JWST Vega debris disk',
+      nasaQuery: 'Ring Nebula M57 Lyra JWST',
+      wikiTitle: 'Lyra',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-aquila',
+    name: 'Aquila (The Eagle)',
+    subtitle: '3D Constellation • Summer Triangle & Altair',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['The Eagle', 'Altair'],
+    skyCoords: { raDeg: 297.0, decDeg: 7.0, distanceLy: 120 },
+    physical: {
+      distanceLabel: '16.7 to 395 light-years',
+      spectralType: 'Equatorial Milky Way Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Altair', raDeg: 297.696, decDeg: 8.868, distanceLy: 16.73, mag: 0.77, tempK: 7550 },
+          { name: 'Tarazed', raDeg: 296.565, decDeg: 10.613, distanceLy: 395, mag: 2.72, tempK: 4210 },
+          { name: 'Alshain', raDeg: 298.828, decDeg: 6.407, distanceLy: 44.7, mag: 3.71, tempK: 5100 },
+          { name: 'Okab', raDeg: 286.353, decDeg: 13.863, distanceLy: 83, mag: 2.99, tempK: 9620 },
+          { name: 'Theta Aql', raDeg: 302.826, decDeg: -0.821, distanceLy: 286, mag: 3.24, tempK: 10800 },
+          { name: 'Lambda Aql', raDeg: 286.562, decDeg: -4.883, distanceLy: 125, mag: 3.43, tempK: 11800 },
+        ],
+        segments: [
+          [1, 0], [0, 2], [0, 3], [0, 4], [4, 5],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'A soaring eagle straddling the celestial equator in the summer Milky Way, recognized instantly by bright Altair flanked closely on either side by Tarazed and Alshain.',
+      discovery: 'Cataloged by Ptolemy; inspired East Asian Qixi / Tanabata folklore of Altair (the Cowherd) and Vega (the Weaver Girl).',
+      composition: 'Lies beside the Aquila Rift dark dust clouds and microquasar SS 433 inside supernova remnant W50.',
+      exploration: 'CHARA optical interferometry directly resolved Altair’s rapid 8.9-hour equatorial bulge.',
+      keyFacts: [
+        'Altair is one of the closest naked-eye bright stars to Earth at just 16.7 light-years.',
+        'Altair completes a full rotation in under 9 hours, stretching its equator ~20% wider than its poles.',
+      ],
+      funFact: 'Notice how Altair, Tarazed, and Alshain form a straight, compact trio pointing right toward Vega and Delphinus.',
+    },
+    searchQueries: {
+      newsQuery: 'Aquila Altair constellation astronomy',
+      researchQuery: 'Altair interferometry rotation Aquila Rift',
+      nasaQuery: 'Aquila Nebula SS 433',
+      wikiTitle: 'Aquila_(constellation)',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-pegasus',
+    name: 'Pegasus (Great Square)',
+    subtitle: '3D Constellation • Autumn Square Signpost',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['Great Square of Pegasus'],
+    skyCoords: { raDeg: 350.0, decDeg: 21.0, distanceLy: 200 },
+    physical: {
+      distanceLabel: '97 to 690 light-years',
+      spectralType: 'Northern Autumn Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Markab', raDeg: 346.19, decDeg: 15.205, distanceLy: 133, mag: 2.49, tempK: 9765 },
+          { name: 'Scheat', raDeg: 345.944, decDeg: 28.083, distanceLy: 196, mag: 2.42, tempK: 3689 },
+          { name: 'Alpheratz', raDeg: 2.097, decDeg: 29.091, distanceLy: 97, mag: 2.06, tempK: 13800 },
+          { name: 'Algenib', raDeg: 3.309, decDeg: 15.184, distanceLy: 391, mag: 2.84, tempK: 21179 },
+          { name: 'Enif', raDeg: 326.046, decDeg: 9.875, distanceLy: 690, mag: 2.38, tempK: 4379 },
+        ],
+        segments: [
+          [0, 1], [1, 2], [2, 3], [3, 0], [0, 4],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'Home to the vast Great Square asterism dominating autumn skies, acting as a celestial signpost pointing directly northeast toward the Andromeda Galaxy.',
+      discovery: 'Contains 51 Pegasi—the very first Sun-like star found to host an exoplanet (51 Pegasi b, Nobel Prize 2019).',
+      composition: 'Hosts globular cluster M15 and Stephan’s Quintet—one of JWST’s iconic first-release interacting galaxy groups.',
+      exploration: 'Deep-sky jewel targeted extensively by JWST, Hubble, Chandra, and exoplanet radial-velocity surveys.',
+      keyFacts: [
+        'Alpheratz forms the northeast corner of the Great Square while officially belonging to neighboring Andromeda.',
+        'Stephan’s Quintet lies just north of Pegasus’s leg star Enif region.',
+      ],
+      funFact: 'Every known “hot Jupiter” exoplanet traces its discovery heritage back to 51 Pegasi b inside Pegasus in 1995.',
+    },
+    searchQueries: {
+      newsQuery: 'Pegasus constellation Stephan Quintet 51 Pegasi',
+      researchQuery: 'Stephan Quintet JWST 51 Pegasi b M15',
+      nasaQuery: 'Stephan Quintet Pegasus M15',
+      wikiTitle: 'Pegasus_(constellation)',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-perseus',
+    name: 'Perseus',
+    subtitle: '3D Constellation • Double Cluster & Algol',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['Algol', 'Mirfak'],
+    skyCoords: { raDeg: 52.0, decDeg: 44.0, distanceLy: 500 },
+    physical: {
+      distanceLabel: '90 to 750 light-years',
+      spectralType: 'Northern Milky Way Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Mirfak', raDeg: 51.081, decDeg: 49.861, distanceLy: 510, mag: 1.79, tempK: 6350 },
+          { name: 'Gamma Per', raDeg: 46.199, decDeg: 53.506, distanceLy: 243, mag: 2.93, tempK: 4900 },
+          { name: 'Delta Per', raDeg: 55.731, decDeg: 47.788, distanceLy: 520, mag: 3.01, tempK: 14900 },
+          { name: 'Epsilon Per', raDeg: 59.463, decDeg: 40.01, distanceLy: 640, mag: 2.89, tempK: 27600 },
+          { name: 'Zeta Per', raDeg: 58.533, decDeg: 31.884, distanceLy: 750, mag: 2.85, tempK: 21500 },
+          { name: 'Algol', raDeg: 47.042, decDeg: 40.956, distanceLy: 90, mag: 2.12, tempK: 13000 },
+        ],
+        segments: [
+          [1, 0], [0, 2], [2, 3], [3, 4], [0, 5],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'A heroic Milky Way constellation curving below Cassiopeia, anchored by yellow supergiant Mirfak, eclipsing “Demon Star” Algol, and the radiant August Perseids.',
+      discovery: 'Named after the Greek hero Perseus; Algol was recognized as an eclipsing binary star by John Goodricke in 1783.',
+      composition: 'Hosts the famous Double Cluster (NGC 869 & 884), California Nebula, and massive Perseus Galaxy Cluster (~240M ly away).',
+      exploration: 'Chandra and XRISM X-ray telescopes revealed giant relativistic plasma cavities and acoustic waves inside the Perseus Cluster.',
+      keyFacts: [
+        'Algol winks visibly every 2.87 days as a dimmer companion star passes across it from Earth’s line of sight.',
+        'Its radiant produces the beloved Perseid meteor shower every mid-August.',
+      ],
+      funFact: 'The Perseus Cluster center carries sound waves at a B-flat pitch 57 octaves below middle C!',
+    },
+    searchQueries: {
+      newsQuery: 'Perseus constellation Algol Perseids cluster XRISM',
+      researchQuery: 'Perseus galaxy cluster Double Cluster Algol binary',
+      nasaQuery: 'Perseus Galaxy Cluster Double Cluster',
+      wikiTitle: 'Perseus_(constellation)',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-bootes',
+    name: 'Boötes (The Herdsman)',
+    subtitle: '3D Constellation • Arcturus Kite Asterism',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['Bootes', 'Arcturus'],
+    skyCoords: { raDeg: 218.0, decDeg: 29.0, distanceLy: 90 },
+    physical: {
+      distanceLabel: '36.7 to 225 light-years',
+      spectralType: 'Northern Spring-Summer Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Arcturus', raDeg: 213.915, decDeg: 19.182, distanceLy: 36.7, mag: -0.05, tempK: 4286 },
+          { name: 'Muphrid', raDeg: 208.671, decDeg: 18.398, distanceLy: 37.2, mag: 2.68, tempK: 6100 },
+          { name: 'Izar', raDeg: 221.247, decDeg: 27.074, distanceLy: 203, mag: 2.35, tempK: 4550 },
+          { name: 'Delta Boo', raDeg: 228.876, decDeg: 33.315, distanceLy: 122, mag: 3.49, tempK: 4847 },
+          { name: 'Nekkar', raDeg: 225.487, decDeg: 40.391, distanceLy: 225, mag: 3.52, tempK: 4950 },
+          { name: 'Seginus', raDeg: 218.019, decDeg: 38.308, distanceLy: 86, mag: 3.03, tempK: 7800 },
+        ],
+        segments: [
+          [0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [5, 0],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'Follow the curve of the Big Dipper’s handle to “Arc to Arcturus”—the brilliant amber-orange leader of Boötes, shaped like a giant kite.',
+      discovery: 'Recorded by Homer in the Odyssey and cataloged by Ptolemy; Arcturus was the very first star seen with a telescope in daylight (1635).',
+      composition: 'Arcturus belongs to an ancient halo stream (Arcturus Stream) diving steeply through the Milky Way disk.',
+      exploration: 'Target of Gaia radial-velocity mapping and precision asteroseismology.',
+      keyFacts: [
+        'Arcturus is the brightest star in the Northern Celestial Hemisphere (magnitude -0.05).',
+        'Moving at 122 km/s relative to the Sun, Arcturus will sweep past Earth and leave the solar neighborhood in ~500,000 years.',
+      ],
+      funFact: 'Remember the stargazer’s trick: “Arc to Arcturus, then spike to Spica” starting from the Big Dipper’s handle!',
+    },
+    searchQueries: {
+      newsQuery: 'Bootes Arcturus constellation astronomy',
+      researchQuery: 'Arcturus stream kinematics Gaia Bootes void',
+      nasaQuery: 'Arcturus Bootes starfield',
+      wikiTitle: 'Bo%C3%B6tes',
+    },
+    curatedPapers: [],
+  },
+  {
+    id: 'constellation-centaurus',
+    name: 'Centaurus',
+    subtitle: '3D Constellation • Alpha Centauri & Omega Cen',
+    category: 'constellation',
+    scaleZone: 'interstellar',
+    aliases: ['Alpha Centauri', 'Omega Centauri'],
+    skyCoords: { raDeg: 206.0, decDeg: -48.0, distanceLy: 280 },
+    physical: {
+      distanceLabel: '4.37 to 430 light-years',
+      spectralType: 'Southern Milky Way Constellation',
+    },
+    visual: {
+      kind: 'constellation_group',
+      observatorySize: 1.0,
+      color: '#e4e4e7',
+      constellationData: {
+        stars: [
+          { name: 'Alpha Centauri', raDeg: 219.902, decDeg: -60.834, distanceLy: 4.37, mag: -0.27, tempK: 5790 },
+          { name: 'Hadar', raDeg: 210.956, decDeg: -60.373, distanceLy: 390, mag: 0.61, tempK: 25000 },
+          { name: 'Epsilon Cen', raDeg: 204.972, decDeg: -53.466, distanceLy: 430, mag: 2.3, tempK: 24000 },
+          { name: 'Muhlifain', raDeg: 190.376, decDeg: -48.96, distanceLy: 130, mag: 2.17, tempK: 9300 },
+          { name: 'Eta Cen', raDeg: 218.877, decDeg: -42.158, distanceLy: 306, mag: 2.35, tempK: 25700 },
+          { name: 'Menkent', raDeg: 211.671, decDeg: -36.37, distanceLy: 58.8, mag: 2.06, tempK: 4980 },
+        ],
+        segments: [
+          [0, 1], [1, 2], [2, 3], [2, 4], [4, 5], [5, 2],
+        ],
+      },
+    },
+    encyclopedia: {
+      summary:
+        'A vast southern sky powerhouse containing Earth’s closest stellar neighbors (Alpha & Proxima Centauri), Omega Centauri (10 million stars), and active galaxy Centaurus A.',
+      discovery: 'One of Ptolemy’s 48 constellations; Alpha Centauri and Hadar serve as the bright “Southern Pointers” to the Southern Cross.',
+      composition: 'Bridges nearby 4.37-ly stars, scorching B-type blue giants at 400 ly, and stripped dwarf galaxy core Omega Centauri at 17,000 ly.',
+      exploration: 'Hubble, JWST, ALMA, and Event Horizon Telescope have all imaged Centaurus A’s supermassive black hole jets.',
+      keyFacts: [
+        'Alpha Centauri and Hadar point straight into Crux (Southern Cross).',
+        'Omega Centauri shines so brightly it looks like a fuzzy 4th-magnitude star to the naked eye.',
+      ],
+      funFact: 'Hubble discovered an intermediate-mass black hole candidate hiding inside Omega Centauri’s dense 10-million-star core.',
+    },
+    searchQueries: {
+      newsQuery: 'Centaurus Alpha Centauri Omega Centauri Centaurus A',
+      researchQuery: 'Omega Centauri Centaurus A EHT JWST',
+      nasaQuery: 'Centaurus A Omega Centauri Hubble',
+      wikiTitle: 'Centaurus',
+    },
+    curatedPapers: [],
+  },
 
   // ================= DEEP SKY, NEBULAE, BLACK HOLES, GALAXIES =================
   {

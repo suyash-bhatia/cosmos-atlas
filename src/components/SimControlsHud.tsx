@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Clock,
+  Compass,
   Eye,
   Layers,
   Maximize2,
@@ -25,6 +26,8 @@ interface SimControlsHudProps {
   onToggleScaleMode: () => void;
   layers: LayerToggles;
   onToggleLayer: (key: keyof LayerToggles) => void;
+  skyViewActive?: boolean;
+  onExitSkyView?: () => void;
 }
 
 const SPEED_PRESETS = [
@@ -47,6 +50,8 @@ export const SimControlsHud: React.FC<SimControlsHudProps> = React.memo(({
   onToggleScaleMode,
   layers,
   onToggleLayer,
+  skyViewActive,
+  onExitSkyView,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
@@ -137,6 +142,18 @@ export const SimControlsHud: React.FC<SimControlsHudProps> = React.memo(({
         <div className="dock-divider" />
 
         <div className="dock-group">
+          {skyViewActive && onExitSkyView && (
+            <button
+              type="button"
+              onClick={onExitSkyView}
+              className="scale-toggle-btn is-true-scale"
+              title="Return to 3D deep space exploration view"
+            >
+              <Compass size={13} />
+              <span>Exit Sky View</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onToggleScaleMode}

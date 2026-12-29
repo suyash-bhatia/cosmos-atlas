@@ -9,14 +9,16 @@ import { CATALOG_MAP, CATEGORY_META, COSMOS_CATALOG } from '../data/cosmosCatalo
 import { BRIGHT_CATALOG_STARS, generateGalacticStarfield } from '../data/starCatalog';
 import { buildCelestialVisual, type BuiltCelestialVisual } from '../engine/objectBuilders';
 import { getMilkyWayTexture } from '../engine/proceduralTextures';
-import type { CelestialObject, SimulationScaleMode } from '../types/cosmos';
+import type { CelestialObject, ObserverLocation, SimulationScaleMode } from '../types/cosmos';
 import {
   AU_TO_TRUE_UNITS,
   auToObservatoryRadius,
   computeObjectWorldPosition,
   getVisualRadius,
+  horizontalToSceneDirection,
   kelvinToRGB,
   sampleOrbitCurve,
+  skyCoordsToDirection,
   skyCoordsToScenePosition,
 } from '../utils/astronomy';
 
@@ -37,6 +39,9 @@ interface SpaceViewportProps {
   clockSpanRef: React.RefObject<HTMLSpanElement | null>;
   scaleMode: SimulationScaleMode;
   layers: LayerToggles;
+  observerLocation: ObserverLocation | null;
+  skyViewActive: boolean;
+  skyPreviewOffsetHours: number;
 }
 
 interface ProjectedLabel {
@@ -47,6 +52,7 @@ interface ProjectedLabel {
   color: string;
   isSelected: boolean;
   categoryLabel: string;
+  isCompass?: boolean;
 }
 
 function getIdealCameraDistance(obj: CelestialObject, scaleMode: SimulationScaleMode): number {
@@ -72,6 +78,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
   clockSpanRef,
   scaleMode,
   layers,
+  observerLocation,
+  skyViewActive,
+  skyPreviewOffsetHours,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [labels, setLabels] = useState<ProjectedLabel[]>([]);
@@ -87,6 +96,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
     clockSpanRef,
     scaleMode,
     layers,
+    observerLocation,
+    skyViewActive,
+    skyPreviewOffsetHours,
     onSelectObject,
   });
   propsRef.current = {
@@ -96,6 +108,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
     clockSpanRef,
     scaleMode,
     layers,
+    observerLocation,
+    skyViewActive,
+    skyPreviewOffsetHours,
     onSelectObject,
   };
 
@@ -126,6 +141,29 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
   useEffect(() => {
     const targetObj = CATALOG_MAP.get(selectedId);
     if (!targetObj) return;
+
+    if (skyViewActive && observerLocation) {
+      let lookDir = new THREE.Vector3(0.4, 0.4, 0.8).normalize();
+      if (targetObj.skyCoords) {
+        const d = skyCoordsToDirection(targetObj.skyCoords.raDeg, targetObj.skyCoords.decDeg);
+        lookDir.set(d[0], d[1], d[2]).normalize();
+      } else {
+        const skyJd = simJdRef.current + skyPreviewOffsetHours / 24;
+        const d = horizontalToSceneDirection(180, 35, observerLocation.latDeg, observerLocation.lonDeg, skyJd);
+        lookDir.set(d[0], d[1], d[2]).normalize();
+      }
+      // Look outward from behind origin (0,0,0) toward +lookDir in sky dome mode
+      flyStateRef.current = {
+        active: true,
+        progress: 0,
+        startOrigin: [...originWorldRef.current],
+        startCamOffset: flyStateRef.current.startCamOffset.clone(),
+        targetCamOffset: lookDir.multiplyScalar(-2.0),
+        targetId: selectedId,
+      };
+      return;
+    }
+
     const idealDist = getIdealCameraDistance(targetObj, scaleMode);
     // Angle camera onto the sunlit crescent/terminator side based on current Sun-to-target vector
     const jd = simJdRef.current;
@@ -147,7 +185,7 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
       targetCamOffset: dir.multiplyScalar(idealDist),
       targetId: selectedId,
     };
-  }, [selectedId, flyTrigger, scaleMode]);
+  }, [selectedId, flyTrigger, scaleMode, skyViewActive, observerLocation, skyPreviewOffsetHours]);
 
   useEffect(() => {
     rebuildMeshesRef.current?.();
@@ -299,6 +337,49 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
     const orbitsGroup = new THREE.Group();
     scene.add(orbitsGroup);
 
+    // 3D Local Horizon Compass Ring & Zenith/Meridian arcs (shown in My Sky 3D View)
+    const horizonSkyGroup = new THREE.Group();
+    horizonSkyGroup.visible = false;
+    scene.add(horizonSkyGroup);
+    const HORIZON_RING_SEGMENTS = 128;
+    const horizonRingPos = new Float32Array((HORIZON_RING_SEGMENTS + 1) * 3);
+    const horizonRingGeo = new THREE.BufferGeometry();
+    horizonRingGeo.setAttribute('position', new THREE.BufferAttribute(horizonRingPos, 3));
+    horizonSkyGroup.add(
+      new THREE.Line(
+        horizonRingGeo,
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+      )
+    );
+    const alt30Pos = new Float32Array((HORIZON_RING_SEGMENTS + 1) * 3);
+    const alt30Geo = new THREE.BufferGeometry();
+    alt30Geo.setAttribute('position', new THREE.BufferAttribute(alt30Pos, 3));
+    horizonSkyGroup.add(
+      new THREE.Line(
+        alt30Geo,
+        new THREE.LineBasicMaterial({ color: 0xd4d4d8, transparent: true, opacity: 0.16 })
+      )
+    );
+    const nsArcPos = new Float32Array((HORIZON_RING_SEGMENTS + 1) * 3);
+    const nsArcGeo = new THREE.BufferGeometry();
+    nsArcGeo.setAttribute('position', new THREE.BufferAttribute(nsArcPos, 3));
+    horizonSkyGroup.add(
+      new THREE.Line(
+        nsArcGeo,
+        new THREE.LineBasicMaterial({ color: 0xa1a1aa, transparent: true, opacity: 0.16 })
+      )
+    );
+    const ewArcPos = new Float32Array((HORIZON_RING_SEGMENTS + 1) * 3);
+    const ewArcGeo = new THREE.BufferGeometry();
+    ewArcGeo.setAttribute('position', new THREE.BufferAttribute(ewArcPos, 3));
+    horizonSkyGroup.add(
+      new THREE.Line(
+        ewArcGeo,
+        new THREE.LineBasicMaterial({ color: 0xa1a1aa, transparent: true, opacity: 0.16 })
+      )
+    );
+    let lastHorizonSig = '';
+
     const visualMap = new Map<string, BuiltCelestialVisual>();
     const orbitLineMap = new Map<string, THREE.Line>();
     const hitMeshes: THREE.Object3D[] = [];
@@ -444,7 +525,29 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         scaleMode: mode,
         layers: curLayers,
         clockSpanRef: clockRef,
+        observerLocation: curObserver,
+        skyViewActive: inSkyView,
+        skyPreviewOffsetHours: skyOffsetHrs,
       } = propsRef.current;
+
+      const isLocalSkyMode = Boolean(inSkyView && curObserver);
+      if (isLocalSkyMode) {
+        if (Math.abs(camera.fov - 46) > 0.1) {
+          camera.fov += (46 - camera.fov) * 0.12;
+          camera.updateProjectionMatrix();
+        }
+        controls.rotateSpeed = -0.45;
+        controls.minDistance = 0.6;
+        controls.maxDistance = 4.2;
+      } else {
+        if (Math.abs(camera.fov - 34) > 0.1) {
+          camera.fov += (34 - camera.fov) * 0.12;
+          camera.updateProjectionMatrix();
+        }
+        controls.rotateSpeed = 1.0;
+        controls.minDistance = 0.04;
+        controls.maxDistance = 9500;
+      }
 
       if (playing) {
         simJdRef.current += speedDays * dt;
@@ -462,7 +565,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         computeObjectWorldPosition(obj, CATALOG_MAP, jd, mode, posCache);
       }
 
-      const targetPos = posCache.get(curSelectedId) ?? [0, 0, 0];
+      const targetPos: [number, number, number] = isLocalSkyMode
+        ? [0, 0, 0]
+        : (posCache.get(curSelectedId) ?? [0, 0, 0]);
       const fly = flyStateRef.current;
 
       if (fly.active) {
@@ -486,7 +591,12 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         const curRadius = Math.exp(Math.log(d0) * (1 - ease) + Math.log(d1) * ease);
         flyStartDir.copy(fly.startCamOffset).divideScalar(d0);
         flyTargetDir.copy(fly.targetCamOffset).divideScalar(d1);
-        flyCurDir.copy(flyStartDir).lerp(flyTargetDir, ease).normalize();
+        flyCurDir.copy(flyStartDir).lerp(flyTargetDir, ease);
+        if (flyCurDir.lengthSq() < 1e-6) {
+          flyCurDir.set(0, 1, 0);
+        } else {
+          flyCurDir.normalize();
+        }
         camera.position.copy(flyCurDir).multiplyScalar(curRadius);
         camera.lookAt(0, 0, 0);
 
@@ -501,6 +611,57 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
       }
 
       const [ox, oy, oz] = originWorldRef.current;
+
+      // Update 3D Horizon Compass Ring in My Sky 3D mode
+      horizonSkyGroup.visible = isLocalSkyMode;
+      const skyJd = jd + skyOffsetHrs / 24;
+      if (isLocalSkyMode && curObserver) {
+        horizonSkyGroup.position.set(-ox, -oy, -oz);
+        const hSig = `${curObserver.latDeg.toFixed(3)}_${curObserver.lonDeg.toFixed(3)}_${Math.floor(skyJd * 1440)}`;
+        if (hSig !== lastHorizonSig) {
+          lastHorizonSig = hSig;
+          const ringR = 1850;
+          for (let i = 0; i <= HORIZON_RING_SEGMENTS; i++) {
+            const az = (i / HORIZON_RING_SEGMENTS) * 360;
+            const p0 = horizontalToSceneDirection(az, 0, curObserver.latDeg, curObserver.lonDeg, skyJd);
+            horizonRingPos[i * 3] = p0[0] * ringR;
+            horizonRingPos[i * 3 + 1] = p0[1] * ringR;
+            horizonRingPos[i * 3 + 2] = p0[2] * ringR;
+
+            const p30 = horizontalToSceneDirection(az, 30, curObserver.latDeg, curObserver.lonDeg, skyJd);
+            alt30Pos[i * 3] = p30[0] * ringR;
+            alt30Pos[i * 3 + 1] = p30[1] * ringR;
+            alt30Pos[i * 3 + 2] = p30[2] * ringR;
+
+            const arcAlt = (i / HORIZON_RING_SEGMENTS) * 180;
+            const pNS = horizontalToSceneDirection(
+              arcAlt <= 90 ? 0 : 180,
+              arcAlt <= 90 ? arcAlt : 180 - arcAlt,
+              curObserver.latDeg,
+              curObserver.lonDeg,
+              skyJd
+            );
+            nsArcPos[i * 3] = pNS[0] * ringR;
+            nsArcPos[i * 3 + 1] = pNS[1] * ringR;
+            nsArcPos[i * 3 + 2] = pNS[2] * ringR;
+
+            const pEW = horizontalToSceneDirection(
+              arcAlt <= 90 ? 90 : 270,
+              arcAlt <= 90 ? arcAlt : 180 - arcAlt,
+              curObserver.latDeg,
+              curObserver.lonDeg,
+              skyJd
+            );
+            ewArcPos[i * 3] = pEW[0] * ringR;
+            ewArcPos[i * 3 + 1] = pEW[1] * ringR;
+            ewArcPos[i * 3 + 2] = pEW[2] * ringR;
+          }
+          horizonRingGeo.attributes.position.needsUpdate = true;
+          alt30Geo.attributes.position.needsUpdate = true;
+          nsArcGeo.attributes.position.needsUpdate = true;
+          ewArcGeo.attributes.position.needsUpdate = true;
+        }
+      }
       sunRelative.set(-ox, -oy, -oz);
       sunLight.position.copy(sunRelative);
 
@@ -524,8 +685,11 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         const rz = wp[2] - oz;
         built.group.position.set(rx, ry, rz);
 
-        // Keep constellations hidden unless toggled ON or actively located!
-        if (obj.category === 'constellation') {
+        // In Local Sky View, show constellations + background stars + deep sky cleanly without nearby Solar System spheres occluding the horizon
+        if (isLocalSkyMode) {
+          built.group.visible =
+            obj.category === 'constellation' || obj.category === 'star' || obj.category === 'deep_sky';
+        } else if (obj.category === 'constellation') {
           built.group.visible = curLayers.constellations || obj.id === curSelectedId;
         } else if (obj.category === 'satellite' || obj.category === 'spacecraft') {
           built.group.visible = curLayers.spacecraft || obj.id === curSelectedId;
@@ -619,7 +783,7 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
             (obj.category !== 'satellite' && obj.category !== 'spacecraft'
               ? true
               : curLayers.spacecraft);
-          orbitLine.visible = showAll || isSelectedOrbit;
+          orbitLine.visible = !isLocalSkyMode && (showAll || isSelectedOrbit);
 
           if (obj.orbit?.isPlanetocentric && obj.parentId) {
             const pPos = posCache.get(obj.parentId) ?? [0, 0, 0];
@@ -652,7 +816,9 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
           const isSelected = obj.id === curSelectedId;
           const isHovered = obj.id === curHovered;
 
-          if (!curLayers.labels) {
+          if (isLocalSkyMode) {
+            if (obj.category !== 'constellation' && !isHovered) continue;
+          } else if (!curLayers.labels) {
             // Clear space mode: only show a label if the user hovers over a body with their cursor
             if (!isHovered) continue;
           } else {
@@ -691,6 +857,41 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
             categoryLabel: CATEGORY_META[obj.category].label,
           });
         }
+
+        // Project 3D horizon cardinal compass markers (N, NE, E, SE, S, SW, W, NW, ZENITH) in My Sky 3D View
+        if (isLocalSkyMode && curObserver) {
+          const compassPts: Array<[string, number, number]> = [
+            ['N', 0, 0],
+            ['NE', 45, 0],
+            ['E', 90, 0],
+            ['SE', 135, 0],
+            ['S', 180, 0],
+            ['SW', 225, 0],
+            ['W', 270, 0],
+            ['NW', 315, 0],
+            ['ZENITH', 0, 90],
+          ];
+          for (const [cLabel, cAz, cAlt] of compassPts) {
+            const d = horizontalToSceneDirection(cAz, cAlt, curObserver.latDeg, curObserver.lonDeg, skyJd);
+            tempVec.set(d[0] * 1850 - ox, d[1] * 1850 - oy, d[2] * 1850 - oz);
+            tempVec.project(camera);
+            if (tempVec.z < -1 || tempVec.z > 1) continue;
+            const sx = (tempVec.x * 0.5 + 0.5) * w;
+            const sy = (-tempVec.y * 0.5 + 0.5) * h;
+            if (sx < 10 || sx > w - 10 || sy < 10 || sy > h - 10) continue;
+            nextLabels.push({
+              id: `compass-${cLabel}`,
+              name: cLabel,
+              x: sx,
+              y: sy,
+              color: '#ffffff',
+              isSelected: cLabel === 'N' || cLabel === 'ZENITH',
+              categoryLabel: 'Horizon Compass',
+              isCompass: true,
+            });
+          }
+        }
+
         if (nextLabels.length > 0 || hadLabelsRef.current) {
           hadLabelsRef.current = nextLabels.length > 0;
           setLabels(nextLabels);
@@ -719,24 +920,34 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
       <div ref={containerRef} className="webgl-canvas-mount" />
 
       <div className="hud-labels-layer">
-        {labels.map((lbl) => (
-          <button
-            key={lbl.id}
-            type="button"
-            onClick={() => onSelectObject(lbl.id)}
-            className={`hud-marker ${lbl.isSelected ? 'is-selected' : ''} ${
-              hoveredId === lbl.id ? 'is-hovered' : ''
-            }`}
-            style={{
-              transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0)`,
-              ['--marker-color' as string]: lbl.color,
-            }}
-            title={`${lbl.name} (${lbl.categoryLabel})`}
-          >
-            <span className="hud-reticle" />
-            <span className="hud-label-text">{lbl.name}</span>
-          </button>
-        ))}
+        {labels.map((lbl) =>
+          lbl.isCompass ? (
+            <div
+              key={lbl.id}
+              className={`hud-compass-marker ${lbl.isSelected ? 'is-primary' : ''}`}
+              style={{ transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0)` }}
+            >
+              {lbl.name}
+            </div>
+          ) : (
+            <button
+              key={lbl.id}
+              type="button"
+              onClick={() => onSelectObject(lbl.id)}
+              className={`hud-marker ${lbl.isSelected ? 'is-selected' : ''} ${
+                hoveredId === lbl.id ? 'is-hovered' : ''
+              }`}
+              style={{
+                transform: `translate3d(${lbl.x}px, ${lbl.y}px, 0)`,
+                ['--marker-color' as string]: lbl.color,
+              }}
+              title={`${lbl.name} (${lbl.categoryLabel})`}
+            >
+              <span className="hud-reticle" />
+              <span className="hud-label-text">{lbl.name}</span>
+            </button>
+          )
+        )}
       </div>
     </div>
   );

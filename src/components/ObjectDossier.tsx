@@ -22,8 +22,14 @@ import {
   fetchSpaceNews,
   fetchWikipediaSummary,
 } from '../services/spaceIntelApi';
-import type { CelestialObject, NasaMediaItem, NewsArticle, ResearchPaper } from '../types/cosmos';
-import { getLightTimeLabel } from '../utils/astronomy';
+import type {
+  CelestialObject,
+  NasaMediaItem,
+  NewsArticle,
+  ObserverLocation,
+  ResearchPaper,
+} from '../types/cosmos';
+import { computeLocalSkyReport, dateToJD, getLightTimeLabel } from '../utils/astronomy';
 
 interface ObjectDossierProps {
   object: CelestialObject;
@@ -31,6 +37,8 @@ interface ObjectDossierProps {
   onRelocate: () => void;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
+  observerLocation: ObserverLocation | null;
+  skyPreviewOffsetHours: number;
 }
 
 type DossierTab = 'encyclopedia' | 'telemetry' | 'news' | 'research';
@@ -41,8 +49,22 @@ export const ObjectDossier: React.FC<ObjectDossierProps> = React.memo(({
   onRelocate,
   isCollapsed,
   onToggleCollapse,
+  observerLocation,
+  skyPreviewOffsetHours,
 }) => {
   const [activeTab, setActiveTab] = useState<DossierTab>('encyclopedia');
+
+  const localSkyReport = useMemo(() => {
+    if (!observerLocation || !object.skyCoords) return null;
+    const targetDate = new Date(Date.now() + skyPreviewOffsetHours * 3_600_000);
+    return computeLocalSkyReport(
+      object.skyCoords.raDeg,
+      object.skyCoords.decDeg,
+      observerLocation.latDeg,
+      observerLocation.lonDeg,
+      dateToJD(targetDate)
+    );
+  }, [observerLocation, object.skyCoords, skyPreviewOffsetHours]);
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [papers, setPapers] = useState<ResearchPaper[]>([]);
   const [nasaImages, setNasaImages] = useState<NasaMediaItem[]>([]);
@@ -445,6 +467,57 @@ export const ObjectDossier: React.FC<ObjectDossierProps> = React.memo(({
                     <span>Heliocentric Distance</span>
                     <strong>{object.skyCoords.distanceLy.toLocaleString()} ly</strong>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {localSkyReport && observerLocation && (
+              <div className="dossier-card">
+                <h4>Your Local Sky ({observerLocation.label})</h4>
+                <div className="kepler-table">
+                  <div>
+                    <span>Direction (Azimuth)</span>
+                    <strong>
+                      {localSkyReport.compass} ({localSkyReport.azimuthDeg.toFixed(1)}°)
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Elevation (Altitude)</span>
+                    <strong>
+                      {localSkyReport.altitudeDeg >= 0 ? '+' : ''}
+                      {localSkyReport.altitudeDeg.toFixed(1)}°
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Visibility Status</span>
+                    <strong>
+                      {localSkyReport.status === 'visible_now'
+                        ? 'Visible Now'
+                        : localSkyReport.status === 'twilight_visible'
+                          ? 'Twilight Sky'
+                          : localSkyReport.status === 'daytime_overhead'
+                            ? 'Daytime Overhead'
+                            : localSkyReport.status === 'rises_tonight'
+                              ? 'Rises Tonight'
+                              : 'Below Horizon'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>Max Peak Altitude</span>
+                    <strong>{localSkyReport.peakAltitudeDeg.toFixed(1)}°</strong>
+                  </div>
+                  {localSkyReport.nextGoodWindowMs && (
+                    <div>
+                      <span>Next Dark Window</span>
+                      <strong>
+                        {new Date(localSkyReport.nextGoodWindowMs).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}{' '}
+                        ({localSkyReport.nextGoodCompass})
+                      </strong>
+                    </div>
+                  )}
                 </div>
               </div>
             )}

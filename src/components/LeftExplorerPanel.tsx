@@ -6,22 +6,34 @@ import {
   ExternalLink,
   Flame,
   Loader2,
+  MapPin,
+  Navigation,
   PanelLeftOpen,
   Search,
   Sparkles,
   X,
 } from 'lucide-react';
 import { CATALOG_MAP, CATEGORY_META, COSMOS_CATALOG } from '../data/cosmosCatalog';
+import { OFFLINE_CITIES } from '../data/cities';
 import { fetchSpaceNews } from '../services/spaceIntelApi';
-import type { CelestialCategory, NewsArticle } from '../types/cosmos';
+import type { CelestialCategory, NewsArticle, ObserverLocation } from '../types/cosmos';
+import { computeLocalSkyReport, dateToJD, type LocalSkyReport } from '../utils/astronomy';
 
 interface LeftExplorerPanelProps {
   selectedId: string;
   onLocateObject: (id: string) => void;
+  observerLocation: ObserverLocation | null;
+  onSetObserverLocation: (loc: ObserverLocation | null) => void;
+  skyViewActive: boolean;
+  onToggleSkyView: () => void;
+  onLocateInMySky: (id: string) => void;
+  skyPreviewOffsetHours: number;
+  onChangeSkyPreviewOffset: (hrs: number) => void;
 }
 
 const FILTER_GROUPS: Array<{ id: string; label: string; cats: CelestialCategory[] | null }> = [
   { id: 'all', label: 'Highlights', cats: null },
+  { id: 'mysky', label: 'My Sky', cats: ['constellation'] },
   { id: 'planets', label: 'Planets', cats: ['planet', 'dwarf_planet'] },
   { id: 'moons', label: 'Moons', cats: ['moon'] },
   { id: 'stars', label: 'Stars', cats: ['star'] },
@@ -116,16 +128,61 @@ function matchArticleToCatalogId(article: NewsArticle): string | null {
   return null;
 }
 
+function findNearestOfflineCity(latDeg: number, lonDeg: number): string | null {
+  const toRad = Math.PI / 180;
+  let bestName: string | null = null;
+  let bestKm = 120;
+  for (const c of OFFLINE_CITIES) {
+    const dLat = (c.latDeg - latDeg) * toRad;
+    const dLon = (c.lonDeg - lonDeg) * toRad;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(latDeg * toRad) * Math.cos(c.latDeg * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const km = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    if (km < bestKm) {
+      bestKm = km;
+      bestName = `${c.name}, ${c.country}`;
+    }
+  }
+  return bestName;
+}
+
+function formatShortCoords(latDeg: number, lonDeg: number): string {
+  const ns = latDeg >= 0 ? 'N' : 'S';
+  const ew = lonDeg >= 0 ? 'E' : 'W';
+  return `${Math.abs(latDeg).toFixed(2)}°${ns}, ${Math.abs(lonDeg).toFixed(2)}°${ew}`;
+}
+
 export const LeftExplorerPanel: React.FC<LeftExplorerPanelProps> = React.memo(({
   selectedId,
   onLocateObject,
+  observerLocation,
+  onSetObserverLocation,
+  skyViewActive,
+  onToggleSkyView,
+  onLocateInMySky,
+  skyPreviewOffsetHours,
+  onChangeSkyPreviewOffset,
 }) => {
   const [query, setQuery] = useState('');
   const [activeGroup, setActiveGroup] = useState('all');
   const [collapsed, setCollapsed] = useState(false);
   const [liveHighlights, setLiveHighlights] = useState<NewsArticle[]>([]);
   const [loadingHighlights, setLoadingHighlights] = useState(false);
+  const [gpsStatus, setGpsStatus] = useState<'idle' | 'locating' | 'error'>('idle');
+  const [gpsErrorMsg, setGpsErrorMsg] = useState('');
+  const [showCustomCoords, setShowCustomCoords] = useState(false);
+  const [customLat, setCustomLat] = useState('');
+  const [customLon, setCustomLon] = useState('');
+  const [minuteTick, setMinuteTick] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  // Refresh local sky angles smoothly every 30s while My Sky is open
+  useEffect(() => {
+    if (activeGroup !== 'mysky') return;
+    const id = window.setInterval(() => setMinuteTick((n) => n + 1), 30_000);
+    return () => window.clearInterval(id);
+  }, [activeGroup]);
 
   // Cmd/Ctrl + K or "/" focuses search
   useEffect(() => {
@@ -164,7 +221,73 @@ export const LeftExplorerPanel: React.FC<LeftExplorerPanelProps> = React.memo(({
     };
   }, []);
 
-  const isSearchingOrFiltering = query.trim().length > 0 || activeGroup !== 'all';
+  const isMySkyTab = activeGroup === 'mysky' && query.trim().length === 0;
+  const isSearchingOrFiltering = (query.trim().length > 0 || activeGroup !== 'all') && !isMySkyTab;
+
+  const handleUseMyLocation = () => {
+    if (!('geolocation' in navigator)) {
+      setGpsStatus('error');
+      setGpsErrorMsg('Geolocation is not supported in this browser. Pick a city below.');
+      return;
+    }
+    setGpsStatus('locating');
+    setGpsErrorMsg('');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        const nearest = findNearestOfflineCity(lat, lon);
+        onSetObserverLocation({
+          label: nearest ? `Near ${nearest}` : formatShortCoords(lat, lon),
+          latDeg: lat,
+          lonDeg: lon,
+          source: 'gps',
+        });
+        setGpsStatus('idle');
+      },
+      (err) => {
+        setGpsStatus('error');
+        setGpsErrorMsg(
+          err.code === 1
+            ? 'Location permission denied. Choose any city or enter coordinates below.'
+            : 'Unable to detect GPS location right now. Choose a city below.'
+        );
+      },
+      { enableHighAccuracy: false, timeout: 9000, maximumAge: 180_000 }
+    );
+  };
+
+  const mySkyEntries = useMemo(() => {
+    if (!observerLocation) return [];
+    const targetDate = new Date(Date.now() + skyPreviewOffsetHours * 3_600_000);
+    const jd = dateToJD(targetDate);
+
+    const priority: Record<LocalSkyReport['status'], number> = {
+      visible_now: 0,
+      twilight_visible: 1,
+      daytime_overhead: 2,
+      rises_tonight: 3,
+      below_horizon: 4,
+    };
+
+    const list = COSMOS_CATALOG.filter((o) => o.category === 'constellation' && o.skyCoords).map((obj) => {
+      const report = computeLocalSkyReport(
+        obj.skyCoords!.raDeg,
+        obj.skyCoords!.decDeg,
+        observerLocation.latDeg,
+        observerLocation.lonDeg,
+        jd
+      );
+      return { obj, report };
+    });
+
+    list.sort((a, b) => {
+      const pDiff = priority[a.report.status] - priority[b.report.status];
+      if (pDiff !== 0) return pDiff;
+      return b.report.altitudeDeg - a.report.altitudeDeg;
+    });
+    return list;
+  }, [observerLocation, skyPreviewOffsetHours, minuteTick]);
 
   const filteredObjects = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -266,9 +389,236 @@ export const LeftExplorerPanel: React.FC<LeftExplorerPanelProps> = React.memo(({
         </div>
       </div>
 
-      {/* Body: Search Results OR Recent Highlights */}
+      {/* Body: My Sky, Search Results, OR Recent Highlights */}
       <div className="left-scroll-body">
-        {isSearchingOrFiltering ? (
+        {isMySkyTab ? (
+          <div className="left-mysky-stack">
+            <div className="mysky-card">
+              <div className="highlights-heading">
+                <MapPin size={14} />
+                <span>Your Observing Location</span>
+              </div>
+
+              <div className="mysky-actions-row">
+                <button
+                  type="button"
+                  onClick={handleUseMyLocation}
+                  disabled={gpsStatus === 'locating'}
+                  className="mysky-gps-btn"
+                >
+                  {gpsStatus === 'locating' ? (
+                    <Loader2 size={13} className="spin" />
+                  ) : (
+                    <Navigation size={13} />
+                  )}
+                  <span>{gpsStatus === 'locating' ? 'Locating…' : 'Use My Location'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowCustomCoords((v) => !v)}
+                  className="mysky-coord-toggle"
+                >
+                  {showCustomCoords ? 'Hide Coords' : 'Lat / Lon'}
+                </button>
+              </div>
+
+              <select
+                className="mysky-city-select"
+                aria-label="Select offline city fallback"
+                value={
+                  observerLocation?.source === 'city' ? observerLocation.label : ''
+                }
+                onChange={(e) => {
+                  const found = OFFLINE_CITIES.find(
+                    (c) => `${c.name}, ${c.country}` === e.target.value
+                  );
+                  if (found) {
+                    setGpsErrorMsg('');
+                    onSetObserverLocation({
+                      label: `${found.name}, ${found.country}`,
+                      latDeg: found.latDeg,
+                      lonDeg: found.lonDeg,
+                      source: 'city',
+                    });
+                  }
+                }}
+              >
+                <option value="" disabled>
+                  Or pick a city (works 100% offline)…
+                </option>
+                {OFFLINE_CITIES.map((c) => {
+                  const label = `${c.name}, ${c.country}`;
+                  return (
+                    <option key={label} value={label}>
+                      {label}
+                    </option>
+                  );
+                })}
+              </select>
+
+              {showCustomCoords && (
+                <form
+                  className="mysky-custom-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const lat = parseFloat(customLat);
+                    const lon = parseFloat(customLon);
+                    if (
+                      Number.isFinite(lat) &&
+                      Number.isFinite(lon) &&
+                      lat >= -90 &&
+                      lat <= 90 &&
+                      lon >= -180 &&
+                      lon <= 180
+                    ) {
+                      setGpsErrorMsg('');
+                      onSetObserverLocation({
+                        label: formatShortCoords(lat, lon),
+                        latDeg: lat,
+                        lonDeg: lon,
+                        source: 'custom',
+                      });
+                    }
+                  }}
+                >
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="-90"
+                    max="90"
+                    placeholder="Lat (-90..90)"
+                    value={customLat}
+                    onChange={(e) => setCustomLat(e.target.value)}
+                  />
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="-180"
+                    max="180"
+                    placeholder="Lon (-180..180)"
+                    value={customLon}
+                    onChange={(e) => setCustomLon(e.target.value)}
+                  />
+                  <button type="submit">Set</button>
+                </form>
+              )}
+
+              {gpsErrorMsg && <p className="mysky-error-note">{gpsErrorMsg}</p>}
+
+              {observerLocation && (
+                <div className="mysky-active-banner">
+                  <div className="mysky-active-top">
+                    <div>
+                      <strong>{observerLocation.label}</strong>
+                      <div className="mysky-coords-sub">
+                        {formatShortCoords(observerLocation.latDeg, observerLocation.lonDeg)}
+                        {mySkyEntries[0] && (
+                          <>
+                            {' • '}
+                            {mySkyEntries[0].report.skyPhase === 'night'
+                              ? 'Night Sky (Dark)'
+                              : mySkyEntries[0].report.skyPhase === 'twilight'
+                                ? 'Twilight'
+                                : 'Daytime Sky'}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={onToggleSkyView}
+                      className={`mysky-3d-btn ${skyViewActive ? 'is-active' : ''}`}
+                      title="Look outward from your real Earth horizon"
+                    >
+                      <Compass size={12} />
+                      <span>{skyViewActive ? 'Exit Sky' : '3D Sky'}</span>
+                    </button>
+                  </div>
+
+                  <div className="mysky-time-row">
+                    {[
+                      [0, 'Right Now'],
+                      [3, '+3 hrs'],
+                      [6, '+6 hrs'],
+                      [9, '+9 hrs'],
+                    ].map(([hrs, lbl]) => (
+                      <button
+                        key={hrs}
+                        type="button"
+                        onClick={() => onChangeSkyPreviewOffset(hrs as number)}
+                        className={`sky-time-pill ${skyPreviewOffsetHours === hrs ? 'is-active' : ''}`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {!observerLocation ? (
+              <div className="omnibar-empty">
+                <Compass size={16} />
+                <span>
+                  Tap <strong>Use My Location</strong> or select any city above to calculate live
+                  compass directions and heights for 16 constellations above your horizon.
+                </span>
+              </div>
+            ) : (
+              mySkyEntries.map(({ obj, report }) => {
+                const isSelected = obj.id === selectedId;
+                const badgeText =
+                  report.status === 'visible_now'
+                    ? 'VISIBLE NOW'
+                    : report.status === 'twilight_visible'
+                      ? 'TWILIGHT'
+                      : report.status === 'daytime_overhead'
+                        ? 'DAYTIME SKY'
+                        : report.status === 'rises_tonight'
+                          ? 'RISES TONIGHT'
+                          : 'BELOW HORIZON';
+
+                const aimText =
+                  report.altitudeDeg >= 5
+                    ? `Look ${report.compass} (${Math.round(report.azimuthDeg)}°) • ${Math.round(report.altitudeDeg)}° up`
+                    : report.nextGoodWindowMs
+                      ? `Look ${report.nextGoodCompass} after ${new Date(report.nextGoodWindowMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                      : `Below horizon (Max peak ${Math.round(report.peakAltitudeDeg)}°)`;
+
+                return (
+                  <button
+                    key={obj.id}
+                    type="button"
+                    onClick={() => onLocateInMySky(obj.id)}
+                    className={`left-object-card mysky-result-card ${isSelected ? 'is-selected' : ''}`}
+                  >
+                    <span
+                      className="sky-compass-arrow"
+                      style={{ transform: `rotate(${Math.round(report.azimuthDeg)}deg)` }}
+                      title={`${Math.round(report.azimuthDeg)}° azimuth`}
+                    >
+                      ↑
+                    </span>
+                    <div className="result-main">
+                      <div className="result-title-line">
+                        <span className="result-name">{obj.name}</span>
+                        <span className={`sky-status-pill status-${report.status}`}>{badgeText}</span>
+                      </div>
+                      <div className="result-sub-meta">
+                        <span>{aimText}</span>
+                      </div>
+                    </div>
+                    <span className="locate-cta">
+                      <Crosshair size={13} />
+                      Point
+                    </span>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        ) : isSearchingOrFiltering ? (
           <div className="left-results-stack">
             <div className="section-caption">
               <span>
