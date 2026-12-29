@@ -149,7 +149,7 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         lookDir.set(d[0], d[1], d[2]).normalize();
       } else {
         const skyJd = simJdRef.current + skyPreviewOffsetHours / 24;
-        const d = horizontalToSceneDirection(180, 35, observerLocation.latDeg, observerLocation.lonDeg, skyJd);
+        const d = horizontalToSceneDirection(180, 22, observerLocation.latDeg, observerLocation.lonDeg, skyJd);
         lookDir.set(d[0], d[1], d[2]).normalize();
       }
       // Look outward from behind origin (0,0,0) toward +lookDir in sky dome mode
@@ -673,7 +673,7 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
       camera.getWorldDirection(camLookDir);
       const sunAlignment = Math.max(0, camLookDir.dot(camToSun.normalize()));
       const glare = Math.pow(sunAlignment, 6) * Math.min(1, 24 / sunDist);
-      bloomPass.strength = 0.34 + glare * 0.32;
+      bloomPass.strength = isLocalSkyMode ? 0.24 : 0.34 + glare * 0.32;
 
       for (const obj of COSMOS_CATALOG) {
         const built = visualMap.get(obj.id);
@@ -685,10 +685,12 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         const rz = wp[2] - oz;
         built.group.position.set(rx, ry, rz);
 
-        // In Local Sky View, show constellations + background stars + deep sky cleanly without nearby Solar System spheres occluding the horizon
+        // In Local Sky View, show constellations + distant stars + deep sky cleanly (hide Solar System & Sun at origin)
         if (isLocalSkyMode) {
           built.group.visible =
-            obj.category === 'constellation' || obj.category === 'star' || obj.category === 'deep_sky';
+            obj.category === 'constellation' ||
+            (obj.category === 'star' && obj.id !== 'sun') ||
+            obj.category === 'deep_sky';
         } else if (obj.category === 'constellation') {
           built.group.visible = curLayers.constellations || obj.id === curSelectedId;
         } else if (obj.category === 'satellite' || obj.category === 'spacecraft') {
@@ -861,14 +863,14 @@ export const SpaceViewport: React.FC<SpaceViewportProps> = React.memo(({
         // Project 3D horizon cardinal compass markers (N, NE, E, SE, S, SW, W, NW, ZENITH) in My Sky 3D View
         if (isLocalSkyMode && curObserver) {
           const compassPts: Array<[string, number, number]> = [
-            ['N', 0, 0],
-            ['NE', 45, 0],
-            ['E', 90, 0],
-            ['SE', 135, 0],
-            ['S', 180, 0],
-            ['SW', 225, 0],
-            ['W', 270, 0],
-            ['NW', 315, 0],
+            ['N', 0, 2],
+            ['NE', 45, 2],
+            ['E', 90, 2],
+            ['SE', 135, 2],
+            ['S', 180, 2],
+            ['SW', 225, 2],
+            ['W', 270, 2],
+            ['NW', 315, 2],
             ['ZENITH', 0, 90],
           ];
           for (const [cLabel, cAz, cAlt] of compassPts) {
