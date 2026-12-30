@@ -227,7 +227,7 @@ export const LeftExplorerPanel: React.FC<LeftExplorerPanelProps> = React.memo(({
   const handleUseMyLocation = () => {
     if (!('geolocation' in navigator)) {
       setGpsStatus('error');
-      setGpsErrorMsg('Geolocation is not supported in this browser. Pick a city below.');
+      setGpsErrorMsg('Geolocation is not supported in this browser. Enter Lat / Lon above.');
       return;
     }
     setGpsStatus('locating');
@@ -249,8 +249,8 @@ export const LeftExplorerPanel: React.FC<LeftExplorerPanelProps> = React.memo(({
         setGpsStatus('error');
         setGpsErrorMsg(
           err.code === 1
-            ? 'Location permission denied. Choose any city or enter coordinates below.'
-            : 'Unable to detect GPS location right now. Choose a city below.'
+            ? 'Location permission denied. Enter Lat / Lon above.'
+            : 'Unable to detect GPS location right now. Enter Lat / Lon above.'
         );
       },
       { enableHighAccuracy: false, timeout: 9000, maximumAge: 180_000 }
@@ -423,40 +423,6 @@ export const LeftExplorerPanel: React.FC<LeftExplorerPanelProps> = React.memo(({
                 </button>
               </div>
 
-              <select
-                className="mysky-city-select"
-                aria-label="Select offline city fallback"
-                value={
-                  observerLocation?.source === 'city' ? observerLocation.label : ''
-                }
-                onChange={(e) => {
-                  const found = OFFLINE_CITIES.find(
-                    (c) => `${c.name}, ${c.country}` === e.target.value
-                  );
-                  if (found) {
-                    setGpsErrorMsg('');
-                    onSetObserverLocation({
-                      label: `${found.name}, ${found.country}`,
-                      latDeg: found.latDeg,
-                      lonDeg: found.lonDeg,
-                      source: 'city',
-                    });
-                  }
-                }}
-              >
-                <option value="" disabled>
-                  Or pick a city (works 100% offline)…
-                </option>
-                {OFFLINE_CITIES.map((c) => {
-                  const label = `${c.name}, ${c.country}`;
-                  return (
-                    <option key={label} value={label}>
-                      {label}
-                    </option>
-                  );
-                })}
-              </select>
-
               {showCustomCoords && (
                 <form
                   className="mysky-custom-form"
@@ -593,8 +559,9 @@ export const LeftExplorerPanel: React.FC<LeftExplorerPanelProps> = React.memo(({
               <div className="omnibar-empty">
                 <Compass size={16} />
                 <span>
-                  Tap <strong>Use My Location</strong> or select any city above to calculate live
-                  compass directions and heights for 16 constellations above your horizon.
+                  Tap <strong>Use My Location</strong> or enter <strong>Lat / Lon</strong> above to
+                  calculate live compass directions and heights for 16 constellations above your
+                  horizon.
                 </span>
               </div>
             ) : (
